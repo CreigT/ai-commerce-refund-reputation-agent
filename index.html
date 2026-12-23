@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refund / Reputation Agent — Day 8 | Autonomous AI Commerce</title>
+  <meta name="description" content="Static, client-side Refund & Reputation Agent for Autonomous AI Commerce. Evaluate eligibility, refund math, reputation risk, and FTC-safe recovery drafts. Sponsored by CREIGNIFICENT LLC.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Refund / Reputation Agent — Day 8 | Autonomous AI Commerce">
+  <meta property="og:description" content="Evaluate refund eligibility, restocking fees, reputation risk scores, and FTC-safe review-recovery drafts. Drafts only — never auto-issued. Sponsored by CREIGNIFICENT LLC.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/CreigT/ai-commerce-refund-reputation-agent/main/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Refund / Reputation Agent — Day 8 | Autonomous AI Commerce">
+  <meta name="twitter:description" content="Browser-only Refund & Reputation Agent with integer-cent policy math, FTC compliance scan, and Day 9 forKpi export. Sponsored by CREIGNIFICENT LLC.">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/CreigT/ai-commerce-refund-reputation-agent/main/og-card.png">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --border: #334155;
+      --accent: #22d3ee;
+      --primary: #6366f1;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #1e293b 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+    }
+    .badge.accent { background: rgba(34, 211, 238, 0.16); color: var(--accent); border: 1px solid rgba(34, 211, 238, 0.4); }
+    .badge.warn { background: rgba(248, 113, 113, 0.16); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.45); }
+    h1 { margin: 4px 0 6px; font-size: clamp(24px, 4vw, 34px); line-height: 1.2; }
+    header p { margin: 0; color: var(--muted); max-width: 78ch; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    h2 { margin: 0 0 12px; font-size: 20px; color: var(--accent); }
+    h3 { margin: 16px 0 8px; font-size: 15px; color: var(--text); }
+    .hint { color: var(--muted); font-size: 13px; margin: 4px 0 10px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font: inherit;
+      font-size: 14px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+    }
+    button:hover { filter: brightness(1.08); }
+    button.secondary { background: rgba(34, 211, 238, 0.14); color: var(--accent); border-color: rgba(34, 211, 238, 0.4); }
+    button.ghost { background: transparent; color: var(--text); border-color: var(--border); }
+    button.danger { background: rgba(248, 113, 113, 0.15); color: #fecaca; border-color: rgba(248, 113, 113, 0.45); }
+    button.small { padding: 5px 9px; font-size: 12px; }
+    .status-bar {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .status-bar.show { display: block; }
+    .status-bar.ok { border-color: rgba(74, 222, 128, 0.5); color: var(--ok); }
+    .status-bar.err { border-color: rgba(248, 113, 113, 0.6); color: var(--danger); }
+    .status-bar.warn { border-color: rgba(251, 191, 36, 0.6); color: var(--warn); }
+    .tablewrap { overflow-x: auto; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi .k { font-size: 12px; color: var(--muted); }
+    .kpi .v { font-size: 20px; font-weight: 700; margin-top: 2px; color: var(--text); }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .pill.ok { background: rgba(74, 222, 128, 0.15); color: var(--ok); }
+    .pill.warn { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
+    .pill.danger { background: rgba(248, 113, 113, 0.18); color: var(--danger); }
+    .pill.info { background: rgba(34, 211, 238, 0.16); color: var(--accent); }
+    .draft-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .draft-banner {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #7f1d1d;
+      color: #fecaca;
+      margin-bottom: 8px;
+    }
+    .flags-list { margin: 8px 0 0; padding-left: 18px; color: var(--warn); font-size: 13px; }
+    .eval-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      font-size: 13px;
+    }
+    .data-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .data-item strong { display: block; color: var(--accent); margin-bottom: 4px; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    footer strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badges">
+        <span class="badge">DAY 8 · REFUND &amp; REPUTATION</span>
+        <span class="badge accent">Sponsored by CREIGNIFICENT LLC</span>
+        <span class="badge warn">DRAFT ONLY · NEVER AUTO-ISSUED</span>
+      </div>
+      <h1>Refund / Reputation Agent</h1>
+      <p>Evaluate escalated support tickets from Day 7 (<code>support-output.json</code> → <code>forRefund</code>), compute policy-checked refund math &amp; reputation risk scores, draft FTC-compliant resolution &amp; review-recovery messages, and export <code>refund-output.json</code> + <code>forKpi</code> for Day 9 Analytics / KPI Agent. Runs 100% locally in your browser.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="h-import">
+      <h2 id="h-import">1. Load Day 7 escalations or add a refund case</h2>
+      <p class="hint">Option A — Paste or upload <code>support-output.json</code> (or a bare <code>forRefund</code> array, max 500 KB), or load the built-in Day 7 sample.</p>
+      <label for="json-paste">Paste Day 7 support-output.json or forRefund array</label>
+      <textarea id="json-paste" placeholder='{"forRefund":[{"ticketId":"SUP-20261222-003","orderId":"SO-20261216-001",...}]}'></textarea>
+      <div class="row">
+        <button type="button" id="btn-parse">Load pasted JSON</button>
+        <label for="json-file" style="margin:0;cursor:pointer;">
+          <span class="hint" style="display:inline-block;padding:8px 12px;border:1px solid var(--border);border-radius:8px;color:var(--text);">Upload .json file</span>
+          <input type="file" id="json-file" accept=".json,application/json" style="display:none;">
+        </label>
+        <button type="button" id="btn-sample" class="secondary">Load sample (Day 7 escalations)</button>
+      </div>
+      <div id="import-status" class="status-bar" role="status" aria-live="polite"></div>
+
+      <h3>Option B — Add a refund / reputation case by hand</h3>
+      <form id="manual-form" autocomplete="off" novalidate>
+        <div class="grid">
+          <div><label for="m-ticket-id">Ticket ID *</label><input id="m-ticket-id" maxlength="60" placeholder="SUP-20261223-001"></div>
+          <div><label for="m-order-id">Order ID *</label><input id="m-order-id" maxlength="60" placeholder="SO-20261216-001"></div>
+          <div><label for="m-customer">Customer name *</label><input id="m-customer" maxlength="100" placeholder="Jordan Lee"></div>
+          <div><label for="m-sku">SKU *</label><input id="m-sku" maxlength="80" placeholder="prompts-pack"></div>
+          <div><label for="m-qty">Qty *</label><input id="m-qty" inputmode="numeric" maxlength="6" value="1"></div>
+          <div><label for="m-order-total">Order total ($) *</label><input id="m-order-total" inputmode="decimal" maxlength="12" placeholder="84.15"></div>
+          <div><label for="m-requested">Amount requested ($) *</label><input id="m-requested" inputmode="decimal" maxlength="12" placeholder="43.98"></div>
+          <div><label for="m-order-date">Order date</label><input id="m-order-date" maxlength="20" placeholder="2026-12-16"></div>
+          <div>
+            <label for="m-reason">Reason</label>
+            <select id="m-reason">
+              <option value="return-refund">return-refund</option>
+              <option value="damaged">damaged</option>
+              <option value="wrong-item">wrong-item</option>
+              <option value="defective">defective</option>
+              <option value="billing">billing</option>
+              <option value="other">other</option>
+            </select>
+          </div>
+        </div>
+        <div class="row"><button type="submit" class="ghost">Add escalation to queue</button></div>
+      </form>
+
+      <h3>Loaded escalations <span id="queue-count" class="hint">(0 loaded)</span></h3>
+      <div id="queue-table-wrap" class="tablewrap"><p class="hint">No escalations loaded yet. Click "Load sample (Day 7 escalations)" to start.</p></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-eval">
+      <h2 id="h-eval">2. Evaluate eligibility, refund math &amp; reputation recovery drafts</h2>
+      <form id="eval-form" autocomplete="off" novalidate>
+        <div class="grid">
+          <div style="grid-column:1 / -1">
+            <label for="e-escalation">Select escalation *</label>
+            <select id="e-escalation"></select>
+          </div>
+          <div>
+            <label for="e-condition">Item condition</label>
+            <select id="e-condition">
+              <option value="unopened">unopened</option>
+              <option value="opened-good">opened-good</option>
+              <option value="damaged-in-transit">damaged-in-transit</option>
+              <option value="defective">defective</option>
+              <option value="digital-delivered">digital-delivered</option>
+            </select>
+          </div>
+          <div>
+            <label for="e-sentiment">Customer sentiment</label>
+            <select id="e-sentiment">
+              <option value="calm">calm</option>
+              <option value="frustrated">frustrated</option>
+              <option value="public-threat">public-threat</option>
+            </select>
+          </div>
+          <div>
+            <label for="e-review">Review / dispute status</label>
+            <select id="e-review">
+              <option value="none">none</option>
+              <option value="negative-posted">negative-posted</option>
+              <option value="threatened-chargeback">threatened-chargeback</option>
+            </select>
+          </div>
+          <div>
+            <label for="e-resolution">Resolution option</label>
+            <select id="e-resolution">
+              <option value="auto-recommend">auto-recommend (policy)</option>
+              <option value="full-refund">full-refund</option>
+              <option value="partial-refund">partial-refund</option>
+              <option value="store-credit">store-credit</option>
+              <option value="replacement">replacement</option>
+              <option value="deny-out-of-window">deny-out-of-window</option>
+            </select>
+          </div>
+          <div>
+            <label for="e-override">Custom refund override ($)</label>
+            <input id="e-override" inputmode="decimal" maxlength="12" placeholder="Leave blank for policy math">
+          </div>
+          <div>
+            <label for="e-days">Days since order</label>
+            <input id="e-days" inputmode="numeric" maxlength="5" value="7">
+          </div>
+          <div>
+            <label for="e-tone">Draft tone</label>
+            <select id="e-tone">
+              <option value="warm">warm</option>
+              <option value="concise">concise</option>
+              <option value="formal">formal</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="eval-preview" class="eval-summary"></div>
+        <div id="eval-status" class="status-bar" role="status" aria-live="polite"></div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="draft-box">
+            <span class="draft-banner">DRAFT — never auto-issued / never auto-sent</span>
+            <label for="e-res-draft">Resolution note draft (max 2,000 chars)</label>
+            <textarea id="e-res-draft" maxlength="2000"></textarea>
+            <div class="row">
+              <button type="button" id="btn-copy-res" class="ghost small">Copy resolution draft</button>
+              <button type="button" id="btn-regen" class="ghost small">Regenerate drafts</button>
+            </div>
+          </div>
+          <div class="draft-box">
+            <span class="draft-banner">DRAFT — FTC-compliant review recovery (never auto-sent)</span>
+            <label for="e-rec-draft">Review-recovery follow-up draft (max 2,000 chars)</label>
+            <textarea id="e-rec-draft" maxlength="2000"></textarea>
+            <div class="row">
+              <button type="button" id="btn-copy-rec" class="ghost small">Copy recovery draft</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="policy-warnings-wrap" class="status-bar warn">
+          <strong>Policy / FTC compliance warnings:</strong>
+          <ul id="policy-warnings-list" class="flags-list"></ul>
+        </div>
+
+        <div class="row" style="margin-top:14px;">
+          <button type="submit" id="btn-log-case">Log refund case</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="h-log">
+      <h2 id="h-log">3. Refund &amp; reputation ledger + Day 9 exports</h2>
+      <div id="kpi-strip" class="kpis"></div>
+      <div class="row" style="margin-bottom:12px;">
+        <button type="button" id="btn-export-json">Download refund-output.json</button>
+        <button type="button" id="btn-export-csv" class="secondary">Download CSV</button>
+        <button type="button" id="btn-export-md" class="secondary">Download Markdown</button>
+        <button type="button" id="btn-clear" class="danger">Clear saved</button>
+      </div>
+      <div id="export-status" class="status-bar" role="status" aria-live="polite"></div>
+      <div id="cases-table-wrap" class="tablewrap"><p class="hint">No refund cases logged yet.</p></div>
+    </section>
+
+    <section class="panel" id="data-card" aria-labelledby="h-datacard">
+      <h2 id="h-datacard">Data card</h2>
+      <div class="data-grid">
+        <div class="data-item">
+          <strong>Inputs</strong>
+          Day 7 <code>support-output.json</code> (<code>forRefund[]</code> + <code>tickets[]</code>) or bare <code>forRefund</code> JSON array (≤ 500 KB), plus manual entry and operator evaluation choices.
+        </div>
+        <div class="data-item">
+          <strong>Outputs</strong>
+          <code>refund-output.json</code> (with <code>forKpi</code> for Day 9 Analytics / KPI Agent), formula-neutralized CSV, and Markdown summary. All drafts labeled <code>DRAFT — never auto-issued / never auto-sent</code>.
+        </div>
+        <div class="data-item">
+          <strong>Method &amp; Source</strong>
+          Deterministic integer-cent policy math, rule-based eligibility &amp; reputation scoring, and regex FTC/policy scanning. Built-in sample uses synthetic Day 7 data; zero external APIs or models.
+        </div>
+        <div class="data-item">
+          <strong>Privacy &amp; Limits</strong>
+          Stored only in browser <code>localStorage</code> (<code>aic-refund-reputation-v1</code>, max 20 cases). Single currency (USD), English templates, no payment/email execution. Not legal advice. MIT License.
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Sponsored by CREIGNIFICENT LLC</strong> · Autonomous AI Commerce (CREIGNIFICENT AI OS) · Day 8: Refund / Reputation Agent · MIT License
+    </footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================================
+       ONE CONFIG OBJECT — adjust all policy rules, thresholds, templates here
+       ========================================================================= */
+    const CONFIG = {
+      moduleName: "Refund / Reputation Agent v1.0.0",
+      sponsor: "CREIGNIFICENT LLC",
+      currency: "$",
+      storageKey: "aic-refund-reputation-v1",
+      maxSavedCases: 20,
+      maxPasteBytes: 500 * 1024,
+      maxNoteChars: 2000,
+      draftBanner: "DRAFT — never auto-issued / never auto-sent",
+      refundWindowDays: 30,
+      autoApproveThreshold: 25.00,
+      highValueReviewThreshold: 100.00,
+      restockingFeePct: 15,
+      partialRefundDefaultPct: 50,
+      feeExemptReasons: ["damaged", "wrong-item", "defective", "billing"],
+      feeExemptConditions: ["unopened", "damaged-in-transit", "defective"],
+      riskWeights: {
+        reason: {
+          "damaged": 25,
+          "defective": 25,
+          "wrong-item": 20,
+          "billing": 25,
+          "return-refund": 10,
+          "other": 15
+        },
+        sentiment: {
+          "calm": 5,
+          "frustrated": 20,
+          "public-threat": 35
+        },
+        reviewStatus: {
+          "none": 0,
+          "negative-posted": 25,
+          "threatened-chargeback": 40
+        },
+        highValueBonus: 15,
+        outOfWindowBonus: 10
+      },
+      riskyPromisePatterns: [
+        {
+          id: "ftc-review-incentive",
+          label: "FTC compliance: never offer payment, credit, or refund in exchange for a positive/5-star review or removing a review.",
+          regex: /(?:pay|credit|discount|refund|coupon|\$\d+)\s+(?:you\s+)?(?:for|if\s+you)\s+(?:a\s+)?(?:5[\s-]?star|positive|good|remov(?:e|ing)|delet(?:e|ing)|chang(?:e|ing))\s+(?:your\s+)?review|(?:remove|delete)\s+your\s+(?:bad|negative)\s+review/i
+        },
+        {
+          id: "refund-already-issued",
+          label: "Human gate: do not claim the refund has already been processed, issued, or sent before manual approval.",
+          regex: /(?:refund\s+(?:has\s+been|is\s+already)\s+(?:issued|processed|sent|completed)|money\s+is\s+(?:already\s+)?in\s+your\s+account)/i
+        },
+        {
+          id: "legal-liability-admission",
+          label: "Policy warning: avoid admitting legal liability, negligence, or guaranteeing unconditional future payouts.",
+          regex: /(?:we\s+admit\s+(?:legal\s+)?liability|we\s+were\s+negligent|guaranteed\s+100%\s+forever|unlimited\s+refunds)/i
+        }
+      ],
+      resolutionTemplates: {
+        "full-refund": {
+          warm: "Hi {customerName},\n\nThank you for contacting us about order {orderId} ({sku}, qty {qty}). Your request is within our {windowDays}-day policy with {feeFormatted} restocking fee. Pending human review, we recommend a full refund of {refundFormatted} to your original payment method once approved.\n\nWarm regards,\nSupport Team ({sponsor})",
+          concise: "Hello {customerName},\n\nOrder {orderId} ({sku}, qty {qty}) qualifies for a {refundFormatted} full refund ({feeFormatted} restocking fee), pending human approval.\n\n— Support Team ({sponsor})",
+          formal: "Dear {customerName},\n\nWe have reviewed your request for order {orderId} (SKU: {sku}, Qty: {qty}). Based on our {windowDays}-day policy, this case is recommended for a full refund of {refundFormatted} (restocking fee: {feeFormatted}), subject to final human approval.\n\nSincerely,\nSupport Team ({sponsor})"
+        },
+        "partial-refund": {
+          warm: "Hi {customerName},\n\nThank you for reaching out regarding order {orderId} ({sku}, qty {qty}). Your request is within our {windowDays}-day return window. Pending human review, we can process a partial refund of {refundFormatted} (after the standard {restockingPct}% restocking fee of {feeFormatted}) to your original payment method once approved.\n\nWarm regards,\nSupport Team ({sponsor})",
+          concise: "Hello {customerName},\n\nOrder {orderId} ({sku}) is eligible for a {refundFormatted} partial refund (restocking fee: {feeFormatted}), pending human approval.\n\n— Support Team ({sponsor})",
+          formal: "Dear {customerName},\n\nRegarding order {orderId} (SKU: {sku}, Qty: {qty}), our policy applies a {restockingPct}% restocking fee ({feeFormatted}) for opened returns. Pending human approval, we recommend a partial refund of {refundFormatted}.\n\nSincerely,\nSupport Team ({sponsor})"
+        },
+        "store-credit": {
+          warm: "Hi {customerName},\n\nThank you for reaching out about order {orderId} ({sku}). Pending human review, we can offer {refundFormatted} in store credit toward a future order.\n\nWarm regards,\nSupport Team ({sponsor})",
+          concise: "Hello {customerName},\n\nFor order {orderId} ({sku}), we recommend {refundFormatted} in store credit, pending human approval.\n\n— Support Team ({sponsor})",
+          formal: "Dear {customerName},\n\nIn resolution of order {orderId} (SKU: {sku}), we recommend issuing {refundFormatted} in store credit, subject to final human approval.\n\nSincerely,\nSupport Team ({sponsor})"
+        },
+        "replacement": {
+          warm: "Hi {customerName},\n\nWe are sorry for the issue with order {orderId} ({sku}, qty {qty}). Pending human review, we recommend sending a replacement unit at no extra charge ({refundFormatted} monetary refund).\n\nWarm regards,\nSupport Team ({sponsor})",
+          concise: "Hello {customerName},\n\nOrder {orderId} ({sku}, qty {qty}) is recommended for a no-cost replacement, pending human approval.\n\n— Support Team ({sponsor})",
+          formal: "Dear {customerName},\n\nWe have reviewed your report for order {orderId} (SKU: {sku}, Qty: {qty}) and recommend a replacement shipment at no additional cost, subject to final human approval.\n\nSincerely,\nSupport Team ({sponsor})"
+        },
+        "deny-out-of-window": {
+          warm: "Hi {customerName},\n\nThank you for contacting us about order {orderId} ({sku}). Because this order is {daysSinceOrder} days old—outside our {windowDays}-day return window—we cannot recommend a standard refund ({refundFormatted}). A manager can still review any special circumstances.\n\nWarm regards,\nSupport Team ({sponsor})",
+          concise: "Hello {customerName},\n\nOrder {orderId} is {daysSinceOrder} days old, outside our {windowDays}-day refund window. Standard refund is declined pending manager review.\n\n— Support Team ({sponsor})",
+          formal: "Dear {customerName},\n\nOrder {orderId} (SKU: {sku}) was placed {daysSinceOrder} days ago and falls outside our {windowDays}-day refund window. Accordingly, a standard refund is not eligible; this case has been logged for manager review.\n\nSincerely,\nSupport Team ({sponsor})"
+        }
+      },
+      recoveryTemplates: {
+        warm: "Hi {customerName},\n\nWe appreciate your patience while we resolve order {orderId}. Once your case is finalized, we would genuinely welcome your honest feedback about your experience—no strings attached.\n\nWarm regards,\nSupport Team ({sponsor})",
+        concise: "Hello {customerName},\n\nThanks for giving us the chance to review order {orderId}. Once resolved, feel free to share honest feedback on your experience.\n\n— Support Team ({sponsor})",
+        formal: "Dear {customerName},\n\nThank you for bringing order {orderId} to our attention. After your resolution is completed, we welcome any honest feedback you choose to share regarding our service.\n\nSincerely,\nSupport Team ({sponsor})"
+      },
+      sampleSupportOutput: {
+        module: "Customer Support Agent v1.0.0",
+        generatedAt: "2026-12-22T16:55:00.000Z",
+        sponsor: "CREIGNIFICENT LLC",
+        tickets: [
+          {
+            ticketId: "SUP-20261222-003",
+            orderId: "SO-20261216-001",
+            customerName: "Ada Buyer",
+            sku: "prompts-pack-for-ai-tools-for-small-business",
+            qty: 2,
+            orderTotal: 84.15,
+            lineTotal: 43.98,
+            orderDate: "2026-12-16",
+            category: "return-refund",
+            amountRequested: 43.98
+          },
+          {
+            ticketId: "SUP-20261222-002",
+            orderId: "SO-20261216-002",
+            customerName: "Ben",
+            sku: "ai-tools-for-small-business-templates-templates",
+            qty: 1,
+            orderTotal: 46.74,
+            lineTotal: 37.00,
+            orderDate: "2026-12-16",
+            category: "damaged",
+            amountRequested: 37.00
+          }
+        ],
+        forRefund: [
+          {
+            ticketId: "SUP-20261222-003",
+            orderId: "SO-20261216-001",
+            sku: "prompts-pack-for-ai-tools-for-small-business",
+            qty: 2,
+            amountRequested: 43.98,
+            reason: "return-refund ($43.98 requested)"
+          },
+          {
+            ticketId: "SUP-20261222-002",
+            orderId: "SO-20261216-002",
+            sku: "ai-tools-for-small-business-templates-templates",
+            qty: 1,
+            amountRequested: 37.00,
+            reason: "damaged ($37.00 requested)"
+          }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       STATE & UTILITIES (zero innerHTML, integer-cent money math)
+       ========================================================================= */
+    let escalations = [];
+    let cases = [];
+    let lastAutoDraftKey = "";
+
+    const $ = (id) => document.getElementById(id);
+
+    function toCents(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return NaN;
+      return Math.round(n * 100);
+    }
+
+    function fromCents(cents) {
+      return Math.round(cents) / 100;
+    }
+
+    function fmtMoney(val) {
+      const n = Number.isFinite(val) ? val : 0;
+      return CONFIG.currency + n.toFixed(2);
+    }
+
+    function cleanStr(v, maxLen) {
+      const s = String(v == null ? "" : v).trim();
+      return maxLen ? s.slice(0, maxLen) : s;
+    }
+
+    function clearEl(el) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function el(tag, attrs, text) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        for (const k of Object.keys(attrs)) {
+          if (k === "className") node.className = attrs[k];
+          else node.setAttribute(k, attrs[k]);
+        }
+      }
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function showStatus(id, msg, kind) {
+      const box = $(id);
+      if (!box) return;
+      box.textContent = msg;
+      box.className = "status-bar show " + (kind || "ok");
+    }
+
+    function hideStatus(id) {
+      const box = $(id);
+      if (!box) return;
+      box.className = "status-bar";
+      box.textContent = "";
+    }
+
+    function normalizeReason(raw) {
+      const s = cleanStr(raw, 80).toLowerCase();
+      if (s.includes("damaged")) return "damaged";
+      if (s.includes("wrong")) return "wrong-item";
+      if (s.includes("defect")) return "defective";
+      if (s.includes("billing")) return "billing";
+      if (s.includes("return") || s.includes("refund")) return "return-refund";
+      return "other";
+    }
+
+    function computeDaysSince(orderDateStr) {
+      const s = cleanStr(orderDateStr, 20);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return 7;
+      const dt = new Date(s + "T00:00:00Z");
+      if (Number.isNaN(dt.getTime())) return 7;
+      const now = new Date();
+      const diff = Math.floor((now.getTime() - dt.getTime()) / 86400000);
+      return Math.max(0, Math.min(3650, diff));
+    }
+
+    function nextCaseId() {
+      const now = new Date();
+      const y = now.getUTCFullYear();
+      const m = String(now.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(now.getUTCDate()).padStart(2, "0");
+      const prefix = "REF-" + y + m + d + "-";
+      let maxNum = 0;
+      for (const c of cases) {
+        if (typeof c.caseId === "string" && c.caseId.startsWith(prefix)) {
+          const n = parseInt(c.caseId.slice(prefix.length), 10);
+          if (Number.isFinite(n) && n > maxNum) maxNum = n;
+        }
+      }
+      return prefix + String(maxNum + 1).padStart(3, "0");
+    }
+
+    function csvCell(v) {
+      let s = String(v == null ? "" : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function scanPolicyFlags(text) {
+      const s = String(text || "");
+      const hits = [];
+      for (const p of CONFIG.riskyPromisePatterns) {
+        if (p.regex.test(s)) hits.push({ id: p.id, label: p.label });
+      }
+      return hits;
+    }
+
+    /* =========================================================================
+       IMPORT & NORMALIZATION (Day 7 support-output.json or bare forRefund[])
+       ========================================================================= */
+    function parseEscalationsPayload(rawText) {
+      const byteLen = new TextEncoder().encode(rawText).length;
+      if (byteLen > CONFIG.maxPasteBytes) {
+        throw new Error("Input exceeds 500 KB limit (" + byteLen + " bytes).");
+      }
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (e) {
+        throw new Error("Invalid JSON: " + e.message);
+      }
+      let items = [];
+      const ticketMap = new Map();
+      if (Array.isArray(data)) {
+        items = data;
+      } else if (data && typeof data === "object" && Array.isArray(data.forRefund)) {
+        items = data.forRefund;
+        if (Array.isArray(data.tickets)) {
+          for (const t of data.tickets) {
+            if (t && t.ticketId) ticketMap.set(String(t.ticketId), t);
+          }
+        }
+      } else {
+        throw new Error("Expected Day 7 support-output.json (with forRefund[]) or a bare forRefund array.");
+      }
+
+      const loaded = [];
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (!it || typeof it !== "object") continue;
+        const ticketId = cleanStr(it.ticketId || ("SUP-IMPORT-" + (i + 1)), 60);
+        const orderId = cleanStr(it.orderId || ("SO-IMPORT-" + (i + 1)), 60);
+        const tk = ticketMap.get(ticketId);
+        const customerName = cleanStr(it.customerName || (tk && tk.customerName) || "Customer", 100);
+        const sku = cleanStr(it.sku || (tk && tk.sku) || "unknown-sku", 80);
+        const qty = Math.max(1, parseInt(it.qty != null ? it.qty : (tk && tk.qty) || 1, 10) || 1);
+        const reqCents = toCents(it.amountRequested != null ? it.amountRequested : 0);
+        if (!Number.isFinite(reqCents) || reqCents < 0) {
+          throw new Error("Invalid amountRequested on " + ticketId + ": must be >= 0.");
+        }
+        const rawOrderTotal = it.orderTotal != null ? it.orderTotal : (tk && tk.orderTotal != null ? tk.orderTotal : fromCents(reqCents));
+        const totalCents = toCents(rawOrderTotal);
+        if (!Number.isFinite(totalCents) || totalCents <= 0) {
+          throw new Error("Invalid orderTotal on " + ticketId + ": must be > 0.");
+        }
+        if (reqCents > totalCents) {
+          throw new Error("Amount requested (" + fmtMoney(fromCents(reqCents)) + ") exceeds order total (" + fmtMoney(fromCents(totalCents)) + ") on " + ticketId + ".");
+        }
+        const orderDate = cleanStr(it.orderDate || (tk && tk.orderDate) || "", 20);
+        const reason = normalizeReason(it.reason || (tk && tk.category) || "other");
+        loaded.push({
+          ticketId,
+          orderId,
+          customerName,
+          sku,
+          qty,
+          orderTotal: fromCents(totalCents),
+          amountRequested: fromCents(reqCents),
+          orderDate,
+          reason
+        });
+      }
+      if (loaded.length === 0) {
+        throw new Error("No valid refund escalations found in payload.");
+      }
+      return loaded;
+    }
+
+    /* =========================================================================
+       POLICY ENGINE — eligibility, refund math, approval tier, reputation risk
+       ========================================================================= */
+    function evaluateCase(esc, opts) {
+      const daysSinceOrder = Math.max(0, parseInt(opts.daysSinceOrder, 10) || 0);
+      const eligibility = daysSinceOrder <= CONFIG.refundWindowDays ? "in-window" : "out-of-window";
+      const orderTotalCents = toCents(esc.orderTotal);
+      const requestedCents = toCents(esc.amountRequested);
+      const reason = esc.reason;
+      const condition = opts.itemCondition;
+      const sentiment = opts.sentiment;
+      const reviewStatus = opts.reviewStatus;
+
+      let resolution = opts.resolution;
+      if (resolution === "auto-recommend") {
+        if (eligibility === "out-of-window") {
+          resolution = "deny-out-of-window";
+        } else if (CONFIG.feeExemptReasons.includes(reason) || CONFIG.feeExemptConditions.includes(condition)) {
+          resolution = "full-refund";
+        } else {
+          resolution = "partial-refund";
+        }
+      }
+
+      let restockingFeeCents = 0;
+      let refundCents = 0;
+
+      if (opts.customOverride !== "" && opts.customOverride != null) {
+        const ovCents = toCents(opts.customOverride);
+        if (!Number.isFinite(ovCents) || ovCents < 0) {
+          throw new Error("Custom refund override must be a non-negative number.");
+        }
+        if (ovCents > orderTotalCents) {
+          throw new Error("Custom refund override (" + fmtMoney(fromCents(ovCents)) + ") cannot exceed order total (" + fmtMoney(esc.orderTotal) + ").");
+        }
+        refundCents = ovCents;
+        restockingFeeCents = Math.max(0, requestedCents - refundCents);
+      } else if (resolution === "deny-out-of-window" || resolution === "replacement") {
+        refundCents = 0;
+        restockingFeeCents = 0;
+      } else if (resolution === "full-refund" || resolution === "store-credit") {
+        refundCents = Math.min(requestedCents, orderTotalCents);
+        restockingFeeCents = 0;
+      } else if (resolution === "partial-refund") {
+        const exempt = CONFIG.feeExemptReasons.includes(reason) || CONFIG.feeExemptConditions.includes(condition);
+        if (!exempt && condition === "opened-good") {
+          restockingFeeCents = Math.round(requestedCents * (CONFIG.restockingFeePct / 100));
+          refundCents = Math.max(0, Math.min(orderTotalCents, requestedCents - restockingFeeCents));
+        } else {
+          refundCents = Math.round(requestedCents * (CONFIG.partialRefundDefaultPct / 100));
+          restockingFeeCents = 0;
+        }
+      }
+
+      const netRetainedCents = Math.max(0, orderTotalCents - refundCents);
+
+      const rw = CONFIG.riskWeights;
+      let riskScore = (rw.reason[reason] || 15) + (rw.sentiment[sentiment] || 5) + (rw.reviewStatus[reviewStatus] || 0);
+      if (esc.orderTotal >= CONFIG.highValueReviewThreshold) riskScore += rw.highValueBonus;
+      if (eligibility === "out-of-window") riskScore += rw.outOfWindowBonus;
+      riskScore = Math.max(0, Math.min(100, riskScore));
+
+      let reputationRiskBand = "low";
+      if (riskScore >= 80) reputationRiskBand = "critical";
+      else if (riskScore >= 60) reputationRiskBand = "high";
+      else if (riskScore >= 30) reputationRiskBand = "medium";
+
+      let approvalTier = "standard-human";
+      if (
+        refundCents > toCents(CONFIG.highValueReviewThreshold) ||
+        eligibility === "out-of-window" ||
+        reviewStatus === "threatened-chargeback" ||
+        riskScore >= 80
+      ) {
+        approvalTier = "manager-review";
+      } else if (refundCents <= toCents(CONFIG.autoApproveThreshold) && eligibility === "in-window" && riskScore < 60) {
+        approvalTier = "fast-track-human";
+      }
+
+      return {
+        daysSinceOrder,
+        eligibility,
+        resolution,
+        restockingFee: fromCents(restockingFeeCents),
+        refundRecommended: fromCents(refundCents),
+        netRetained: fromCents(netRetainedCents),
+        approvalTier,
+        reputationRiskScore: riskScore,
+        reputationRiskBand
+      };
+    }
+
+    function interpolate(tpl, vars) {
+      return tpl.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ""));
+    }
+
+    function buildDrafts(esc, evalRes, tone) {
+      const vars = {
+        customerName: esc.customerName,
+        orderId: esc.orderId,
+        sku: esc.sku,
+        qty: esc.qty,
+        windowDays: CONFIG.refundWindowDays,
+        daysSinceOrder: evalRes.daysSinceOrder,
+        restockingPct: CONFIG.restockingFeePct,
+        feeFormatted: fmtMoney(evalRes.restockingFee),
+        refundFormatted: fmtMoney(evalRes.refundRecommended),
+        sponsor: CONFIG.sponsor
+      };
+      const resTplGroup = CONFIG.resolutionTemplates[evalRes.resolution] || CONFIG.resolutionTemplates["full-refund"];
+      const resTpl = resTplGroup[tone] || resTplGroup.warm;
+      const recTpl = CONFIG.recoveryTemplates[tone] || CONFIG.recoveryTemplates.warm;
+      return {
+        resolutionDraft: (CONFIG.draftBanner + "\n\n" + interpolate(resTpl, vars)).slice(0, CONFIG.maxNoteChars),
+        recoveryDraft: (CONFIG.draftBanner + "\n\n" + interpolate(recTpl, vars)).slice(0, CONFIG.maxNoteChars)
+      };
+    }
+
+    /* =========================================================================
+       STORAGE
+       ========================================================================= */
+    function loadSavedCases() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          cases = parsed.slice(0, CONFIG.maxSavedCases);
+        }
+      } catch (_) {
+        cases = [];
+      }
+    }
+
+    function saveCases() {
+      try {
+        if (cases.length > CONFIG.maxSavedCases) {
+          cases = cases.slice(0, CONFIG.maxSavedCases);
+        }
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(cases));
+      } catch (_) {
+        // ignore storage quota errors
+      }
+    }
+
+    /* =========================================================================
+       RENDERING
+       ========================================================================= */
+    function renderQueue() {
+      const wrap = $("queue-table-wrap");
+      const sel = $("e-escalation");
+      $("queue-count").textContent = "(" + escalations.length + " loaded)";
+      clearEl(wrap);
+      clearEl(sel);
+
+      if (escalations.length === 0) {
+        wrap.appendChild(el("p", { className: "hint" }, 'No escalations loaded yet. Click "Load sample (Day 7 escalations)" to start.'));
+        sel.appendChild(el("option", { value: "" }, "— Load an escalation first —"));
+        refreshEvaluationPreview(true);
+        return;
+      }
+
+      const tbl = el("table");
+      const thead = el("thead");
+      const hr = el("tr");
+      for (const h of ["Ticket", "Order", "Customer", "SKU", "Qty", "Order Total", "Requested", "Reason"]) {
+        hr.appendChild(el("th", null, h));
+      }
+      thead.appendChild(hr);
+      tbl.appendChild(thead);
+
+      const tbody = el("tbody");
+      escalations.forEach((e, idx) => {
+        const tr = el("tr");
+        tr.appendChild(el("td", null, e.ticketId));
+        tr.appendChild(el("td", null, e.orderId));
+        tr.appendChild(el("td", null, e.customerName));
+        tr.appendChild(el("td", null, e.sku));
+        tr.appendChild(el("td", null, e.qty));
+        tr.appendChild(el("td", null, fmtMoney(e.orderTotal)));
+        tr.appendChild(el("td", null, fmtMoney(e.amountRequested)));
+        tr.appendChild(el("td", null, e.reason));
+        tbody.appendChild(tr);
+
+        const optLabel = e.ticketId + " · " + e.orderId + " · " + e.customerName + " (" + e.reason + ", req " + fmtMoney(e.amountRequested) + " / " + fmtMoney(e.orderTotal) + ")";
+        sel.appendChild(el("option", { value: String(idx) }, optLabel));
+      });
+      tbl.appendChild(tbody);
+      wrap.appendChild(tbl);
+
+      syncEscalationDefaults();
+      refreshEvaluationPreview(true);
+    }
+
+    function syncEscalationDefaults() {
+      const idx = parseInt($("e-escalation").value, 10);
+      const esc = escalations[idx];
+      if (!esc) return;
+      $("e-days").value = String(computeDaysSince(esc.orderDate));
+      if (esc.reason === "damaged") $("e-condition").value = "damaged-in-transit";
+      else if (esc.reason === "defective") $("e-condition").value = "defective";
+      else $("e-condition").value = "opened-good";
+    }
+
+    function renderPolicyWarnings() {
+      const resText = $("e-res-draft").value;
+      const recText = $("e-rec-draft").value;
+      const all = scanPolicyFlags(resText).concat(scanPolicyFlags(recText));
+      const unique = [];
+      const seen = new Set();
+      for (const f of all) {
+        if (!seen.has(f.id)) { seen.add(f.id); unique.push(f); }
+      }
+      const wrap = $("policy-warnings-wrap");
+      const list = $("policy-warnings-list");
+      clearEl(list);
+      if (unique.length === 0) {
+        wrap.className = "status-bar warn";
+        return [];
+      }
+      for (const f of unique) {
+        list.appendChild(el("li", null, f.label));
+      }
+      wrap.className = "status-bar warn show";
+      return unique;
+    }
+
+    function refreshEvaluationPreview(forceDraftRegen) {
+      const preview = $("eval-preview");
+      clearEl(preview);
+      hideStatus("eval-status");
+
+      const idx = parseInt($("e-escalation").value, 10);
+      const esc = escalations[idx];
+      if (!esc) {
+        $("e-res-draft").value = "";
+        $("e-rec-draft").value = "";
+        renderPolicyWarnings();
+        return null;
+      }
+
+      const opts = {
+        itemCondition: $("e-condition").value,
+        sentiment: $("e-sentiment").value,
+        reviewStatus: $("e-review").value,
+        resolution: $("e-resolution").value,
+        customOverride: $("e-override").value.trim(),
+        daysSinceOrder: $("e-days").value.trim()
+      };
+      const tone = $("e-tone").value;
+
+      let evalRes;
+      try {
+        evalRes = evaluateCase(esc, opts);
+      } catch (err) {
+        showStatus("eval-status", err.message, "err");
+        return null;
+      }
+
+      const cards = [
+        ["Eligibility", evalRes.eligibility + " (" + evalRes.daysSinceOrder + "d / " + CONFIG.refundWindowDays + "d)"],
+        ["Resolution", evalRes.resolution],
+        ["Recommended Refund", fmtMoney(evalRes.refundRecommended)],
+        ["Restocking Fee", fmtMoney(evalRes.restockingFee)],
+        ["Net Retained", fmtMoney(evalRes.netRetained)],
+        ["Approval Tier", evalRes.approvalTier],
+        ["Reputation Risk", evalRes.reputationRiskScore + "/100 (" + evalRes.reputationRiskBand + ")"]
+      ];
+      for (const [k, v] of cards) {
+        const box = el("div", { className: "kpi" });
+        box.appendChild(el("div", { className: "k" }, k));
+        box.appendChild(el("div", { className: "v", style: "font-size:15px;" }, v));
+        preview.appendChild(box);
+      }
+
+      const draftKey = JSON.stringify([esc.ticketId, evalRes.resolution, evalRes.refundRecommended, evalRes.restockingFee, evalRes.daysSinceOrder, tone]);
+      if (forceDraftRegen || draftKey !== lastAutoDraftKey) {
+        const drafts = buildDrafts(esc, evalRes, tone);
+        $("e-res-draft").value = drafts.resolutionDraft;
+        $("e-rec-draft").value = drafts.recoveryDraft;
+        lastAutoDraftKey = draftKey;
+      }
+      renderPolicyWarnings();
+      return { esc, evalRes, tone };
+    }
+
+    function computeSummaryAndKpi() {
+      let pendingApproval = 0;
+      let approvedManual = 0;
+      let declined = 0;
+      let resolved = 0;
+      let reqCents = 0;
+      let recCents = 0;
+      let feeCents = 0;
+      let highRisk = 0;
+      let riskSum = 0;
+      const byResolution = {
+        "full-refund": 0,
+        "partial-refund": 0,
+        "store-credit": 0,
+        "replacement": 0,
+        "deny-out-of-window": 0
+      };
+
+      for (const c of cases) {
+        if (c.status === "pending-approval") pendingApproval++;
+        else if (c.status === "approved-manual") approvedManual++;
+        else if (c.status === "declined") declined++;
+        else if (c.status === "resolved") resolved++;
+
+        reqCents += toCents(c.amountRequested);
+        recCents += toCents(c.refundRecommended);
+        feeCents += toCents(c.restockingFee);
+        if (c.reputationRiskBand === "high" || c.reputationRiskBand === "critical") highRisk++;
+        riskSum += Number(c.reputationRiskScore) || 0;
+        if (byResolution[c.resolution] !== undefined) byResolution[c.resolution]++;
+      }
+
+      const avgRisk = cases.length ? Math.round((riskSum / cases.length) * 10) / 10 : 0;
+      const summary = {
+        totalCases: cases.length,
+        pendingApproval,
+        approvedManual,
+        declined,
+        resolved,
+        totalAmountRequested: fromCents(reqCents),
+        totalRefundRecommended: fromCents(recCents),
+        totalRestockingFees: fromCents(feeCents),
+        highRiskReputationCount: highRisk,
+        avgReputationRisk: avgRisk,
+        byResolution
+      };
+      const forKpi = {
+        refundCases: cases.length,
+        pendingApproval,
+        approvedManual,
+        declined,
+        resolved,
+        totalAmountRequested: fromCents(reqCents),
+        totalRefundRecommended: fromCents(recCents),
+        totalRestockingFees: fromCents(feeCents),
+        highRiskReputationCount: highRisk,
+        avgReputationRisk: avgRisk
+      };
+      return { summary, forKpi };
+    }
+
+    function renderCases() {
+      const strip = $("kpi-strip");
+      const wrap = $("cases-table-wrap");
+      clearEl(strip);
+      clearEl(wrap);
+
+      const { summary } = computeSummaryAndKpi();
+      const kpis = [
+        ["Total cases", summary.totalCases],
+        ["Pending approval", summary.pendingApproval],
+        ["Approved (manual)", summary.approvedManual],
+        ["Declined", summary.declined],
+        ["Refund exposure", fmtMoney(summary.totalRefundRecommended)],
+        ["Restocking fees", fmtMoney(summary.totalRestockingFees)],
+        ["High/Crit rep. risk", summary.highRiskReputationCount],
+        ["Avg rep. risk", summary.avgReputationRisk + "/100"]
+      ];
+      for (const [k, v] of kpis) {
+        const box = el("div", { className: "kpi" });
+        box.appendChild(el("div", { className: "k" }, k));
+        box.appendChild(el("div", { className: "v" }, v));
+        strip.appendChild(box);
+      }
+
+      if (cases.length === 0) {
+        wrap.appendChild(el("p", { className: "hint" }, "No refund cases logged yet."));
+        return;
+      }
+
+      const tbl = el("table");
+      const thead = el("thead");
+      const hr = el("tr");
+      for (const h of ["Case / Order", "Customer & SKU", "Refund Math", "Rep. Risk & Tier", "Status", "Actions"]) {
+        hr.appendChild(el("th", null, h));
+      }
+      thead.appendChild(hr);
+      tbl.appendChild(thead);
+
+      const tbody = el("tbody");
+      cases.forEach((c, idx) => {
+        const tr = el("tr");
+
+        const td1 = el("td");
+        td1.appendChild(el("strong", null, c.caseId));
+        td1.appendChild(el("div", { className: "hint", style: "margin:0;" }, c.orderId + " · " + c.ticketId));
+        tr.appendChild(td1);
+
+        const td2 = el("td");
+        td2.appendChild(el("div", null, c.customerName));
+        td2.appendChild(el("div", { className: "hint", style: "margin:0;" }, c.sku + " × " + c.qty + " (" + c.reason + ")"));
+        tr.appendChild(td2);
+
+        const td3 = el("td");
+        td3.appendChild(el("div", null, c.resolution + ": " + fmtMoney(c.refundRecommended)));
+        td3.appendChild(el("div", { className: "hint", style: "margin:0;" }, "Req " + fmtMoney(c.amountRequested) + " · Fee " + fmtMoney(c.restockingFee) + " · " + c.eligibility));
+        tr.appendChild(td3);
+
+        const td4 = el("td");
+        const riskCls = c.reputationRiskBand === "critical" || c.reputationRiskBand === "high" ? "danger" : (c.reputationRiskBand === "medium" ? "warn" : "ok");
+        td4.appendChild(el("span", { className: "pill " + riskCls }, c.reputationRiskScore + " " + c.reputationRiskBand));
+        td4.appendChild(el("div", { className: "hint", style: "margin:4px 0 0;" }, c.approvalTier + (c.policyFlags.length ? " · " + c.policyFlags.length + " flag(s)" : "")));
+        tr.appendChild(td4);
+
+        const td5 = el("td");
+        const stSel = el("select", { "aria-label": "Status for " + c.caseId });
+        for (const st of ["pending-approval", "approved-manual", "declined", "resolved"]) {
+          const opt = el("option", { value: st }, st);
+          if (c.status === st) opt.selected = true;
+          stSel.appendChild(opt);
+        }
+        stSel.addEventListener("change", () => {
+          cases[idx].status = stSel.value;
+          saveCases();
+          renderCases();
+        });
+        td5.appendChild(stSel);
+        tr.appendChild(td5);
+
+        const td6 = el("td");
+        const btnRes = el("button", { type: "button", className: "ghost small" }, "Copy res");
+        btnRes.addEventListener("click", () => copyText(c.resolutionDraft, "Copied resolution draft for " + c.caseId));
+        const btnRec = el("button", { type: "button", className: "ghost small", style: "margin-left:4px;" }, "Copy rec");
+        btnRec.addEventListener("click", () => copyText(c.recoveryDraft, "Copied recovery draft for " + c.caseId));
+        const btnDel = el("button", { type: "button", className: "danger small", style: "margin-left:4px;" }, "Delete");
+        btnDel.addEventListener("click", () => {
+          cases.splice(idx, 1);
+          saveCases();
+          renderCases();
+        });
+        td6.appendChild(btnRes);
+        td6.appendChild(btnRec);
+        td6.appendChild(btnDel);
+        tr.appendChild(td6);
+
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      wrap.appendChild(tbl);
+    }
+
+    /* =========================================================================
+       EXPORTS & CLIPBOARD
+       ========================================================================= */
+    function buildExportObject() {
+      const { summary, forKpi } = computeSummaryAndKpi();
+      return {
+        module: CONFIG.moduleName,
+        generatedAt: new Date().toISOString(),
+        sponsor: CONFIG.sponsor,
+        summary,
+        cases,
+        forKpi
+      };
+    }
+
+    function buildCsv() {
+      const headers = [
+        "caseId", "createdAt", "ticketId", "orderId", "customerName", "sku", "qty",
+        "orderTotal", "daysSinceOrder", "reason", "itemCondition", "sentiment",
+        "reviewStatus", "eligibility", "resolution", "amountRequested",
+        "restockingFee", "refundRecommended", "netRetained", "approvalTier",
+        "reputationRiskScore", "reputationRiskBand", "status", "policyFlagCount"
+      ];
+      const rows = [headers.map(csvCell).join(",")];
+      for (const c of cases) {
+        rows.push([
+          c.caseId, c.createdAt, c.ticketId, c.orderId, c.customerName, c.sku, c.qty,
+          c.orderTotal.toFixed(2), c.daysSinceOrder, c.reason, c.itemCondition, c.sentiment,
+          c.reviewStatus, c.eligibility, c.resolution, c.amountRequested.toFixed(2),
+          c.restockingFee.toFixed(2), c.refundRecommended.toFixed(2), c.netRetained.toFixed(2),
+          c.approvalTier, c.reputationRiskScore, c.reputationRiskBand, c.status, c.policyFlags.length
+        ].map(csvCell).join(","));
+      }
+      return rows.join("\n") + "\n";
+    }
+
+    function buildMarkdown() {
+      const obj = buildExportObject();
+      const s = obj.summary;
+      const lines = [
+        "# Refund / Reputation Report — " + CONFIG.moduleName,
+        "Sponsored by **" + CONFIG.sponsor + "** · Generated " + obj.generatedAt,
+        "",
+        "## Summary",
+        "- Total cases: " + s.totalCases + " (Pending: " + s.pendingApproval + ", Approved manual: " + s.approvedManual + ", Declined: " + s.declined + ", Resolved: " + s.resolved + ")",
+        "- Total requested: " + fmtMoney(s.totalAmountRequested) + " · Recommended refunds: " + fmtMoney(s.totalRefundRecommended) + " · Restocking fees: " + fmtMoney(s.totalRestockingFees),
+        "- High/Critical reputation risk: " + s.highRiskReputationCount + " · Avg reputation risk: " + s.avgReputationRisk + "/100",
+        ""
+      ];
+      for (const c of cases) {
+        lines.push("## " + c.caseId + " — " + c.orderId + " (" + c.status + ")");
+        lines.push("- Customer: " + c.customerName + " · SKU: `" + c.sku + "` × " + c.qty);
+        lines.push("- Resolution: `" + c.resolution + "` · Refund: " + fmtMoney(c.refundRecommended) + " · Fee: " + fmtMoney(c.restockingFee) + " · Tier: `" + c.approvalTier + "`");
+        lines.push("- Reputation risk: " + c.reputationRiskScore + "/100 (`" + c.reputationRiskBand + "`) · Policy flags: " + c.policyFlags.length);
+        lines.push("", "### Resolution Draft", "```text", c.resolutionDraft, "```");
+        lines.push("", "### Review-Recovery Draft", "```text", c.recoveryDraft, "```", "");
+      }
+      return lines.join("\n");
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showStatus("export-status", "Downloaded " + filename, "ok");
+    }
+
+    function copyText(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showStatus("export-status", okMsg, "ok"),
+          () => showStatus("export-status", "Clipboard unavailable in this browser context.", "warn")
+        );
+      } else {
+        showStatus("export-status", "Clipboard API unavailable in this browser context.", "warn");
+      }
+    }
+
+    /* =========================================================================
+       EVENT WIRING
+       ========================================================================= */
+    $("btn-sample").addEventListener("click", () => {
+      try {
+        escalations = parseEscalationsPayload(JSON.stringify(CONFIG.sampleSupportOutput));
+        renderQueue();
+        showStatus("import-status", "Loaded " + escalations.length + " sample escalation(s) from Day 7.", "ok");
+      } catch (err) {
+        showStatus("import-status", err.message, "err");
+      }
+    });
+
+    $("btn-parse").addEventListener("click", () => {
+      const raw = $("json-paste").value.trim();
+      if (!raw) {
+        showStatus("import-status", "Paste Day 7 support-output.json or a forRefund array first.", "warn");
+        return;
+      }
+      try {
+        escalations = parseEscalationsPayload(raw);
+        renderQueue();
+        showStatus("import-status", "Loaded " + escalations.length + " escalation(s) from pasted JSON.", "ok");
+      } catch (err) {
+        showStatus("import-status", err.message, "err");
+      }
+    });
+
+    $("json-file").addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      if (file.size > CONFIG.maxPasteBytes) {
+        showStatus("import-status", "File exceeds 500 KB limit.", "err");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          escalations = parseEscalationsPayload(String(reader.result || ""));
+          renderQueue();
+          showStatus("import-status", "Loaded " + escalations.length + " escalation(s) from " + file.name + ".", "ok");
+        } catch (err) {
+          showStatus("import-status", err.message, "err");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    $("manual-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const ticketId = cleanStr($("m-ticket-id").value, 60);
+      const orderId = cleanStr($("m-order-id").value, 60);
+      const customerName = cleanStr($("m-customer").value, 100);
+      const sku = cleanStr($("m-sku").value, 80);
+      const qty = parseInt($("m-qty").value, 10);
+      const totalCents = toCents($("m-order-total").value);
+      const reqCents = toCents($("m-requested").value);
+      const orderDate = cleanStr($("m-order-date").value, 20);
+      const reason = $("m-reason").value;
+
+      if (!ticketId || !orderId || !customerName || !sku) {
+        showStatus("import-status", "Ticket ID, Order ID, Customer name, and SKU are required.", "err");
+        return;
+      }
+      if (!Number.isInteger(qty) || qty < 1) {
+        showStatus("import-status", "Qty must be a positive integer.", "err");
+        return;
+      }
+      if (!Number.isFinite(totalCents) || totalCents <= 0) {
+        showStatus("import-status", "Order total must be greater than $0.00.", "err");
+        return;
+      }
+      if (!Number.isFinite(reqCents) || reqCents < 0) {
+        showStatus("import-status", "Amount requested must be $0.00 or more.", "err");
+        return;
+      }
+      if (reqCents > totalCents) {
+        showStatus("import-status", "Amount requested cannot exceed order total (" + fmtMoney(fromCents(totalCents)) + ").", "err");
+        return;
+      }
+
+      escalations.unshift({
+        ticketId,
+        orderId,
+        customerName,
+        sku,
+        qty,
+        orderTotal: fromCents(totalCents),
+        amountRequested: fromCents(reqCents),
+        orderDate,
+        reason
+      });
+      renderQueue();
+      showStatus("import-status", "Added manual escalation " + ticketId + " to queue.", "ok");
+    });
+
+    $("e-escalation").addEventListener("change", () => {
+      syncEscalationDefaults();
+      refreshEvaluationPreview(true);
+    });
+    for (const id of ["e-condition", "e-sentiment", "e-review", "e-resolution", "e-override", "e-days", "e-tone"]) {
+      $(id).addEventListener("change", () => refreshEvaluationPreview(false));
+      $(id).addEventListener("input", () => refreshEvaluationPreview(false));
+    }
+    $("e-res-draft").addEventListener("input", renderPolicyWarnings);
+    $("e-rec-draft").addEventListener("input", renderPolicyWarnings);
+
+    $("btn-regen").addEventListener("click", () => refreshEvaluationPreview(true));
+    $("btn-copy-res").addEventListener("click", () => copyText($("e-res-draft").value, "Copied resolution draft."));
+    $("btn-copy-rec").addEventListener("click", () => copyText($("e-rec-draft").value, "Copied review-recovery draft."));
+
+    $("eval-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const ctx = refreshEvaluationPreview(false);
+      if (!ctx) {
+        showStatus("eval-status", "Select a valid escalation and fix any validation errors first.", "err");
+        return;
+      }
+      const { esc, evalRes, tone } = ctx;
+      const resDraft = $("e-res-draft").value.slice(0, CONFIG.maxNoteChars);
+      const recDraft = $("e-rec-draft").value.slice(0, CONFIG.maxNoteChars);
+      const policyFlags = renderPolicyWarnings().map((f) => f.id);
+
+      const record = {
+        caseId: nextCaseId(),
+        createdAt: new Date().toISOString(),
+        ticketId: esc.ticketId,
+        orderId: esc.orderId,
+        customerName: esc.customerName,
+        sku: esc.sku,
+        qty: esc.qty,
+        orderTotal: esc.orderTotal,
+        orderDate: esc.orderDate,
+        daysSinceOrder: evalRes.daysSinceOrder,
+        reason: esc.reason,
+        itemCondition: $("e-condition").value,
+        sentiment: $("e-sentiment").value,
+        reviewStatus: $("e-review").value,
+        eligibility: evalRes.eligibility,
+        resolution: evalRes.resolution,
+        amountRequested: esc.amountRequested,
+        restockingFee: evalRes.restockingFee,
+        refundRecommended: evalRes.refundRecommended,
+        netRetained: evalRes.netRetained,
+        approvalTier: evalRes.approvalTier,
+        reputationRiskScore: evalRes.reputationRiskScore,
+        reputationRiskBand: evalRes.reputationRiskBand,
+        status: "pending-approval",
+        tone,
+        resolutionDraft: resDraft,
+        recoveryDraft: recDraft,
+        policyFlags
+      };
+
+      cases.unshift(record);
+      if (cases.length > CONFIG.maxSavedCases) {
+        cases = cases.slice(0, CONFIG.maxSavedCases);
+      }
+      saveCases();
+      renderCases();
+      showStatus("eval-status", "Logged " + record.caseId + " (" + record.resolution + ", " + fmtMoney(record.refundRecommended) + ") — pending human approval.", "ok");
+    });
+
+    $("btn-export-json").addEventListener("click", () => {
+      downloadFile("refund-output.json", JSON.stringify(buildExportObject(), null, 2) + "\n", "application/json");
+    });
+    $("btn-export-csv").addEventListener("click", () => {
+      downloadFile("refund-cases.csv", buildCsv(), "text/csv;charset=utf-8");
+    });
+    $("btn-export-md").addEventListener("click", () => {
+      downloadFile("refund-report.md", buildMarkdown(), "text/markdown;charset=utf-8");
+    });
+    $("btn-clear").addEventListener("click", () => {
+      cases = [];
+      try { localStorage.removeItem(CONFIG.storageKey); } catch (_) {}
+      renderCases();
+      showStatus("export-status", "Cleared all saved refund cases from localStorage.", "ok");
+    });
+
+    loadSavedCases();
+    renderQueue();
+    renderCases();
+  </script>
+</body>
+</html>
